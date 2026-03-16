@@ -129,4 +129,55 @@ Current features (check out the wiki for more details):
 
 Note that **all custom syntax is off by default**, and must be programmed into the script via the config file - see the Wiki for more details.
 
+## Development
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+)
+- [Python](https://www.python.org/) (v3.9+) + [uv](https://github.com/astral-sh/uv) — for the Python tests only
+- [Docker](https://www.docker.com/) or [Podman](https://podman.io/) — for the end-to-end tests only
+
+### Setup
+
+```bash
+npm install
+```
+
+### Unit tests (no Anki or Docker required)
+
+Covers `FormatConverter`, `Note`, `InlineNote`, and `RegexNote` parsing logic using [Vitest](https://vitest.dev/).
+
+```bash
+npm run test-unit
+```
+
+### Python tests
+
+Runs the pytest suite against a live Anki collection. Requires Docker/Podman (used to spin up Anki).
+
+```bash
+npm run test-py
+```
+
+### End-to-end tests
+
+Runs the full WebDriver.io suite inside a Docker container with Obsidian and Anki.
+
+```bash
+npm run test-wdio
+```
+
+### Run all tests
+
+```bash
+npm test
+```
+
+### Build
+
+```bash
+npm run build   # compile TypeScript → main.js
+npm run dev     # watch mode
+```
+
 <a href='https://ko-fi.com/K3K52X4L6' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://cdn.ko-fi.com/cdn/kofi1.png?v=2' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>

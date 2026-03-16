@@ -6,5 +6,5 @@
         "moduleResolution": "node",
         "allowSyntheticDefaultImports": true,
     },
-    "exclude": ["node_modules", "tests/**/*.ts"]
+    "exclude": ["node_modules", "tests/**/*.ts", "src/__tests__/**/*.ts", "src/__mocks__/**/*.ts"]
 }

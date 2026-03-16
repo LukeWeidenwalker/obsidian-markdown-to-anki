@@ -127,15 +127,6 @@ export function getTags(): AnkiConnectRequest {
 	return request('getTags')
 }
 
-export function storeMediaFile(filename: string, data: string): AnkiConnectRequest {
-	return request(
-		'storeMediaFile', {
-			filename: filename,
-			data: data
-		}
-	)
-}
-
 export function storeMediaFileByPath(filename: string, path: string): AnkiConnectRequest {
 	return request(
 		'storeMediaFile', {

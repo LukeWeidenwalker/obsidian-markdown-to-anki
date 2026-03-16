@@ -339,8 +339,32 @@ export const config/* : Options.Testrunner */ = {
      * @param {Array.<String>} specs List of spec file paths that are to be run
      * @param {String} cid worker id (e.g. 0-0)
      */
-    // beforeSession: function (config, capabilities, specs, cid) {
-    // },
+    beforeSession: async function (config, capabilities, specs, cid) {
+        const net = require('net');
+        const MAX_WAIT_MS = 120000;
+        const POLL_MS = 1000;
+        const start = Date.now();
+        console.log('Waiting for Obsidian devtools port 8888...');
+        await new Promise<void>((resolve, reject) => {
+            const tryConnect = () => {
+                const socket = new net.Socket();
+                socket.setTimeout(1000);
+                socket.on('connect', () => { socket.destroy(); resolve(); });
+                socket.on('timeout', () => { socket.destroy(); retry(); });
+                socket.on('error', () => retry());
+                socket.connect(8888, '127.0.0.1');
+            };
+            const retry = () => {
+                if (Date.now() - start > MAX_WAIT_MS) {
+                    reject(new Error('Timed out waiting for port 8888 after ' + MAX_WAIT_MS + 'ms'));
+                } else {
+                    setTimeout(tryConnect, POLL_MS);
+                }
+            };
+            tryConnect();
+        });
+        console.log('Port 8888 is ready.');
+    },
     /**
      * Gets executed before test execution begins. At this point you can access to all global
      * variables like `browser`. It is the perfect place to define custom commands.

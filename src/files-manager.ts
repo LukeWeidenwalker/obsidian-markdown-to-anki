@@ -78,7 +78,7 @@ export class FileManager {
         let ignoredFiles = []
         ignoredFiles = multimatch(files.map(file => file.path), data.ignored_file_globs)
 
-        let notIgnoredFiles = files.filter(file => !ignoredFiles.contains(file.path))
+        let notIgnoredFiles = files.filter(file => !ignoredFiles.includes(file.path))
         return notIgnoredFiles;
     }
 

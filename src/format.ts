@@ -13,6 +13,10 @@ const MATH_REPLACE:string = "OBSTOANKIMATH"
 const INLINE_CODE_REPLACE:string = "OBSTOANKICODEINLINE"
 const DISPLAY_CODE_REPLACE:string = "OBSTOANKICODEDISPLAY"
 
+// Matches Obsidian-style cloze syntax: {text}, {c1:text}, {c1|text}
+// Group 1: optional explicit cloze number (from cN: or N:)
+// Group 2: cloze content (non-empty, no blank lines)
+// Uses negative lookaheads/lookbehinds to avoid matching Anki's own {{c1::...}} format
 const CLOZE_REGEXP:RegExp = /(?:(?<!{){(?:c?(\d+)[:|])?(?!{))((?:[^\n][\n]?)+?)(?:(?<!})}(?!}))/g
 
 const IMAGE_EXTS: string[] = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".svg", ".tiff"]
@@ -20,8 +24,6 @@ const AUDIO_EXTS: string[] = [".wav", ".m4a", ".flac", ".mp3", ".wma", ".aac", "
 
 const PARA_OPEN:string = "<p>"
 const PARA_CLOSE:string = "</p>"
-
-let cloze_unset_num: number = 1
 
 let converter: Converter = new Converter({
 	simplifiedAutoLink: true,
@@ -46,11 +48,13 @@ export class FormatConverter {
 	file_cache: CachedMetadata
 	vault_name: string
 	detectedMedia: Set<string>
+	cloze_unset_num: number
 
 	constructor(file_cache: CachedMetadata, vault_name: string) {
 		this.vault_name = vault_name
 		this.file_cache = file_cache
 		this.detectedMedia = new Set()
+		this.cloze_unset_num = 1
 	}
 
 	getUrlFromLink(link: string): string {
@@ -76,20 +80,20 @@ export class FormatConverter {
 		)
 	}
 
-	cloze_repl(_1: string, match_id: string, match_content: string): string {
+	// Arrow function so `this` is bound when passed as a replace() callback
+	cloze_repl = (_1: string, match_id: string, match_content: string): string => {
 		if (match_id == undefined) {
-			let result = "{{c" + cloze_unset_num.toString() + "::" + match_content + "}}"
-			cloze_unset_num += 1
+			const result = "{{c" + this.cloze_unset_num.toString() + "::" + match_content + "}}"
+			this.cloze_unset_num += 1
 			return result
 		}
-		let result = "{{c" + match_id + "::" + match_content + "}}"
-		return result
+		return "{{c" + match_id + "::" + match_content + "}}"
 	}
 
 	curly_to_cloze(text: string): string {
 		/*Change text in curly brackets to Anki-formatted cloze.*/
 		text = text.replace(CLOZE_REGEXP, this.cloze_repl)
-		cloze_unset_num = 1
+		this.cloze_unset_num = 1
 		return text
 	}
 
